@@ -1,0 +1,40 @@
+{:deps {x/y {:local/root "."}
+        org.babashka/cli {:mvn/version "0.2.23"}
+        }
+ :tasks
+ {:requires ([babashka.cli :as cli]
+             [babashka.fs :as fs]
+             [selmer.parser :as selmer])
+  :init (do
+          (def cli-opts
+            (cli/parse-opts *command-line-args*
+                            {:coerce {:port :int :headers :edn}}))
+          )
+  serve {:doc "Serve static assets"
+         :requires ([babashka.http-server :as server])
+         :task (server/exec (merge {:port 8090
+                                    :dir "."}
+                                   cli-opts))}
+
+  prn {:task (clojure "-X clojure.core/prn" cli-opts)}
+
+  browser-nrepl {:doc "Start browser nREPL"
+		 :requires ([sci.nrepl.browser-server :as bp])
+		 :task (bp/start! {})}
+
+  -dev {:depends [prn serve browser-nrepl]}
+
+  dev {:task (run '-dev {:parallel true})}
+
+  docs {:doc "generate docs"
+        :task (shell {:continue true} "bb --config bbdoc.edn quickblog render")}
+  
+  serv {:doc "svn.edn server"
+        :requires ([integrant.core :as ig]
+                   [tad.web.handler]
+                   [tad.web.svc])
+        :task (let [config (ig/read-string (slurp "svc.edn"))]
+                (ig/init config)
+                (deref (promise)))
+        }
+  }}

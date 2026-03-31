@@ -1,0 +1,19 @@
+{:fossil
+ {:base "var/repos"
+  :user #or [#env FOSSIL_USER "tad"]
+  :pass #or [#env FOSSIL_PASS "tad202603"]}
+ :robot
+ {:virtual-env ".venv"
+  :sikulix-jar "f/sikulix.jar"
+  :code "r/c"
+  :arch "r/a"}
+ :prom
+ {:prm-bin "/opt/homebrew/bin/prometheus"
+  :pgw-bin "f/pushgateway"
+  :tsdb-pth "/opt/homebrew/var/prometheus"
+  :prm-web "127.0.0.1:9090"
+  :pgw-web "127.0.0.1:9091"
+  :prm-job "prm"
+  :pgw-job "pgw"
+  }
+ }

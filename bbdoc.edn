@@ -1,0 +1,18 @@
+{:deps {org.babashka/cli {:mvn/version "0.2.23"}
+        io.github.borkdude/quickblog {:git/sha "c542bddada994ab86824bb26d60abdd76ccaa4de"}}
+ :tasks
+ {:requires ([quickblog.cli :as qbc]
+             [babashka.fs :as fs]
+             [selmer.parser :as selmer])
+  :init (do
+          (def qbc-opts {:blog-title "tad.tk docs"
+                         :blog-description "quickly static site generation"
+                         :num-index-posts 1
+                         :posts-dir "c/qb/posts"
+                         :assets-dir "c/qb/assets"
+                         :templates-dir "c/qb/tmpl"
+                         :out-dir "blog"})
+          (selmer/set-resource-path! (-> "c/tmpl" fs/file .getAbsolutePath)))
+  quickblog {:doc "Start blogging quickly! Run `bb quickblog help` for details."
+             :task (qbc/dispatch qbc-opts)}
+  }}
